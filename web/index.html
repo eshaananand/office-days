@@ -6,8 +6,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="description" content="One tap to log an office day.">
-  <meta name="theme-color" content="#0f766e" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0b0f14" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#0b0f14">
 
   <!-- iOS home-screen app -->
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -22,10 +21,9 @@
 
   <title>Office Days</title>
   <style>
-    /* Match the app background while Flutter boots, and stop mobile
-       browsers from zooming in on a quick double tap. */
-    html, body { margin: 0; background: #f3f5f7; touch-action: manipulation; }
-    @media (prefers-color-scheme: dark) { html, body { background: #0b0f14; } }
+    /* Match the (always dark) app background while Flutter boots, and stop
+       mobile browsers from zooming in on a quick double tap. */
+    html, body { margin: 0; background: #0b0f14; touch-action: manipulation; }
   </style>
 </head>
 <body>

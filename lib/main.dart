@@ -21,9 +21,11 @@ class OfficeDaysApp extends StatelessWidget {
     return MaterialApp(
       title: 'Office Days',
       debugShowCheckedModeBanner: false,
-      theme: buildTheme(Brightness.light),
+      // Dark only, by choice: the light palette still exists in theme.dart
+      // if a toggle is ever wanted.
+      theme: buildTheme(Brightness.dark),
       darkTheme: buildTheme(Brightness.dark),
-      themeMode: ThemeMode.system,
+      themeMode: ThemeMode.dark,
       home: Shell(store: store),
     );
   }

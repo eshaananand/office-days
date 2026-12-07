@@ -13,7 +13,7 @@ the same code can later ship as an Android or iOS app.
 - Data lives in the browser (shared_preferences on top of localStorage) as a
   list of `YYYY-MM-DD` strings, the same shape as the HTML app, so a backup
   from one restores into the other.
-- Follows the system light/dark theme. No server, no account, no location.
+- Dark theme only. No server, no account, no location.
 
 ## Run
 
