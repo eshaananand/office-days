@@ -56,7 +56,7 @@ class NavHeader extends StatelessWidget {
           child: Text(
             title,
             key: ValueKey(title),
-            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16, color: c.text),
+            style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15, color: c.text),
           ),
         ),
         Row(

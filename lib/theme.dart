@@ -94,7 +94,7 @@ ThemeData buildTheme(Brightness brightness) {
       indicatorColor: c.soft,
       height: 64,
       labelTextStyle: WidgetStateProperty.resolveWith((states) => TextStyle(
-            fontSize: 13,
+            fontSize: 12,
             fontWeight: FontWeight.w600,
             color: states.contains(WidgetState.selected) ? c.accent : c.muted,
           )),
@@ -105,7 +105,7 @@ ThemeData buildTheme(Brightness brightness) {
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: c.text,
-      contentTextStyle: TextStyle(color: c.bg, fontWeight: FontWeight.w600, fontSize: 15),
+      contentTextStyle: TextStyle(color: c.bg, fontWeight: FontWeight.w600, fontSize: 14),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     ),
     dialogTheme: DialogThemeData(

@@ -16,8 +16,11 @@ class CalendarPage extends StatefulWidget {
   State<CalendarPage> createState() => _CalendarPageState();
 }
 
-class _CalendarPageState extends State<CalendarPage> {
+class _CalendarPageState extends State<CalendarPage> with AutomaticKeepAliveClientMixin {
   late DateTime _view = DateTime(today().year, today().month);
+
+  @override
+  bool get wantKeepAlive => true;
 
   void _shiftMonth(int by) => setState(() => _view = DateTime(_view.year, _view.month + by));
 
@@ -66,6 +69,7 @@ class _CalendarPageState extends State<CalendarPage> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final c = context.colors;
     final now = today();
     final todayKey = keyOf(now);
@@ -78,12 +82,12 @@ class _CalendarPageState extends State<CalendarPage> {
     return ListenableBuilder(
       listenable: widget.store,
       builder: (context, _) => ListView(
-        padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 48),
         children: [
           Text('Office Days',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: c.text)),
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: c.text)),
           const SizedBox(height: 2),
-          Text(longDate(now), style: TextStyle(color: c.muted, fontSize: 16)),
+          Text(longDate(now), style: TextStyle(color: c.muted, fontSize: 14)),
           const SizedBox(height: 14),
           OfficeCard(
             child: Column(
@@ -129,7 +133,7 @@ class _CalendarPageState extends State<CalendarPage> {
                 ),
                 const SizedBox(height: 10),
                 Text('Tap a day to add or remove it.',
-                    style: TextStyle(fontSize: 13, color: c.muted)),
+                    style: TextStyle(fontSize: 12, color: c.muted)),
               ],
             ),
           ),
@@ -232,7 +236,7 @@ class _DayCellState extends State<_DayCell> with SingleTickerProviderStateMixin 
               child: AnimatedDefaultTextStyle(
                 duration: const Duration(milliseconds: 260),
                 style: TextStyle(
-                  fontSize: 15,
+                  fontSize: 14,
                   color: widget.on ? c.ink : c.text,
                   fontWeight: widget.on ? FontWeight.w700 : FontWeight.w400,
                 ),

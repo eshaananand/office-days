@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
 import 'calendar_page.dart';
@@ -26,13 +27,23 @@ class OfficeDaysApp extends StatelessWidget {
       theme: buildTheme(Brightness.dark),
       darkTheme: buildTheme(Brightness.dark),
       themeMode: ThemeMode.dark,
+      // Let a mouse or trackpad drag swipe between tabs too, not just touch.
+      scrollBehavior: const MaterialScrollBehavior().copyWith(
+        dragDevices: {
+          PointerDeviceKind.touch,
+          PointerDeviceKind.mouse,
+          PointerDeviceKind.trackpad,
+          PointerDeviceKind.stylus,
+        },
+      ),
       home: Shell(store: store),
     );
   }
 }
 
-/// Bottom navigation between Home and Calendar. Both pages stay mounted so
-/// the calendar keeps its month; the switch is a fade plus a short slide.
+/// Bottom navigation between Home and Calendar. The pages sit in a PageView
+/// so a left/right swipe moves between them; tapping a tab animates the
+/// same way. Pages keep their state (year box, calendar month) off-screen.
 class Shell extends StatefulWidget {
   const Shell({super.key, required this.store});
   final OfficeDaysStore store;
@@ -42,12 +53,28 @@ class Shell extends StatefulWidget {
 }
 
 class _ShellState extends State<Shell> {
+  final _pager = PageController();
   int _index = 0;
+
+  @override
+  void dispose() {
+    _pager.dispose();
+    super.dispose();
+  }
+
+  void _goTo(int i) {
+    if (i == _index) return;
+    setState(() => _index = i);
+    _pager.animateToPage(
+      i,
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeOutCubic,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final pages = [HomePage(store: widget.store), CalendarPage(store: widget.store)];
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -58,14 +85,15 @@ class _ShellState extends State<Shell> {
               listenable: widget.store,
               builder: (context, _) {
                 if (!widget.store.loaded) return const SizedBox.shrink();
-                return Stack(
+                return PageView(
+                  controller: _pager,
+                  physics: const PageScrollPhysics(parent: BouncingScrollPhysics()),
+                  onPageChanged: (i) {
+                    if (i != _index) setState(() => _index = i);
+                  },
                   children: [
-                    for (var i = 0; i < pages.length; i++)
-                      _TabPage(
-                        visible: i == _index,
-                        fromLeft: i < _index,
-                        child: pages[i],
-                      ),
+                    HomePage(store: widget.store),
+                    CalendarPage(store: widget.store),
                   ],
                 );
               },
@@ -79,7 +107,7 @@ class _ShellState extends State<Shell> {
         ),
         child: NavigationBar(
           selectedIndex: _index,
-          onDestinationSelected: (i) => setState(() => _index = i),
+          onDestinationSelected: _goTo,
           destinations: const [
             NavigationDestination(
               icon: Icon(Icons.home_outlined),
@@ -98,31 +126,3 @@ class _ShellState extends State<Shell> {
   }
 }
 
-class _TabPage extends StatelessWidget {
-  const _TabPage({required this.visible, required this.fromLeft, required this.child});
-  final bool visible;
-  final bool fromLeft;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    const duration = Duration(milliseconds: 260);
-    return IgnorePointer(
-      ignoring: !visible,
-      child: ExcludeSemantics(
-        excluding: !visible,
-        child: AnimatedSlide(
-          offset: visible ? Offset.zero : Offset(fromLeft ? -0.06 : 0.06, 0),
-          duration: duration,
-          curve: Curves.easeOutCubic,
-          child: AnimatedOpacity(
-            opacity: visible ? 1 : 0,
-            duration: duration,
-            curve: Curves.easeOut,
-            child: child,
-          ),
-        ),
-      ),
-    );
-  }
-}

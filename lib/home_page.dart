@@ -15,9 +15,12 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin {
   bool _yearOpen = false;
   int _yearView = today().year;
+
+  @override
+  bool get wantKeepAlive => true;
 
   bool _tapThumb() {
     final added = widget.store.toggle(keyOf(today()));
@@ -27,6 +30,7 @@ class _HomePageState extends State<HomePage> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final c = context.colors;
     return ListenableBuilder(
       listenable: widget.store,
@@ -35,12 +39,12 @@ class _HomePageState extends State<HomePage> {
         final on = widget.store.has(keyOf(now));
         final stats = computeStats(widget.store.days, now);
         return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 48),
           children: [
             Text('Office Days',
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: c.text)),
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: c.text)),
             const SizedBox(height: 2),
-            Text(longDate(now), style: TextStyle(color: c.muted, fontSize: 16)),
+            Text(longDate(now), style: TextStyle(color: c.muted, fontSize: 14)),
             const SizedBox(height: 14),
             OfficeCard(
               child: Column(
@@ -54,7 +58,7 @@ class _HomePageState extends State<HomePage> {
                       key: ValueKey(on),
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: 13,
                         color: on ? c.accent : c.muted,
                         fontWeight: on ? FontWeight.w600 : FontWeight.w400,
                       ),
@@ -84,7 +88,7 @@ class _HomePageState extends State<HomePage> {
                   foregroundColor: c.text,
                   side: BorderSide(color: c.muted),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16),
+                  textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
@@ -136,14 +140,14 @@ class _StatTile extends StatelessWidget {
       child: Column(
         children: [
           RollingNumber(value,
-              style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, color: c.text, height: 1.2)),
+              style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: c.text, height: 1.2)),
           const SizedBox(height: 2),
           Text(
             label.toUpperCase(),
             textAlign: TextAlign.center,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 11, color: c.muted, letterSpacing: 0.3),
+            style: TextStyle(fontSize: 10, color: c.muted, letterSpacing: 0.3),
           ),
         ],
       ),
@@ -190,8 +194,8 @@ class _YearSummary extends StatelessWidget {
                     child: Column(
                       children: [
                         RollingNumber(counts[i * 3] + counts[i * 3 + 1] + counts[i * 3 + 2],
-                            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: c.text, height: 1.2)),
-                        Text('Q${i + 1}', style: TextStyle(fontSize: 11, color: c.muted)),
+                            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: c.text, height: 1.2)),
+                        Text('Q${i + 1}', style: TextStyle(fontSize: 10, color: c.muted)),
                       ],
                     ),
                   ),
@@ -213,8 +217,8 @@ class _YearSummary extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     RollingNumber(counts[i],
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: c.text, height: 1.2)),
-                    Text(monthNames[i].substring(0, 3), style: TextStyle(fontSize: 12, color: c.muted)),
+                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: c.text, height: 1.2)),
+                    Text(monthNames[i].substring(0, 3), style: TextStyle(fontSize: 11, color: c.muted)),
                   ],
                 ),
             ],
@@ -222,7 +226,7 @@ class _YearSummary extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             '$total day${total == 1 ? '' : 's'} in $year',
-            style: TextStyle(fontWeight: FontWeight.w600, color: c.text),
+            style: TextStyle(fontWeight: FontWeight.w600, color: c.text, fontSize: 14),
           ),
         ],
       ),

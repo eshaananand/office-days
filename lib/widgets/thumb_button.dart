@@ -1,13 +1,17 @@
-import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
+import 'confetti_burst.dart';
 
 /// The emoji on the big button. Change it here to swap in 🫡, 🏢, 🙌 …
 const kThumbEmoji = '👍';
 
 /// The big 👍 button. On tap it squashes and springs back, and when a day is
 /// being logged (not undone) it fires a short confetti burst.
+///
+/// Kept deliberately cheap for phones: one transform, the emoji glyph is
+/// cached in its own RepaintBoundary so it is not re-rasterised every frame,
+/// and the confetti is a small burst over the button only.
 class ThumbButton extends StatefulWidget {
   const ThumbButton({super.key, required this.on, required this.onTap});
 
@@ -24,21 +28,19 @@ class ThumbButton extends StatefulWidget {
 class _ThumbButtonState extends State<ThumbButton> with SingleTickerProviderStateMixin {
   late final AnimationController _squash = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 650),
+    duration: const Duration(milliseconds: 520),
   );
   late final Animation<double> _scale = TweenSequence<double>([
     TweenSequenceItem(
-      tween: Tween(begin: 1.0, end: 0.84).chain(CurveTween(curve: Curves.easeOutCubic)),
-      weight: 22,
+      tween: Tween(begin: 1.0, end: 0.88).chain(CurveTween(curve: Curves.easeOut)),
+      weight: 20,
     ),
     TweenSequenceItem(
-      tween: Tween(begin: 0.84, end: 1.0).chain(CurveTween(curve: Curves.elasticOut)),
-      weight: 78,
+      tween: Tween(begin: 0.88, end: 1.0).chain(CurveTween(curve: Curves.elasticOut)),
+      weight: 80,
     ),
   ]).animate(_squash);
-  late final ConfettiController _confetti =
-      ConfettiController(duration: const Duration(milliseconds: 500));
-  bool _pressed = false;
+  final _confetti = ConfettiBurstController();
 
   @override
   void dispose() {
@@ -48,16 +50,15 @@ class _ThumbButtonState extends State<ThumbButton> with SingleTickerProviderStat
   }
 
   void _handleTap() {
-    _squash.forward(from: 0);
+    // Update data first so the UI reflects the tap immediately, then animate.
     final logged = widget.onTap();
+    _squash.forward(from: 0);
     if (logged) _confetti.play();
   }
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final size = MediaQuery.sizeOf(context);
-    final confettiColors = [c.accent, const Color(0xFFF59E0B), const Color(0xFFEC4899), const Color(0xFF3B82F6), const Color(0xFF22C55E)];
     return Stack(
       alignment: Alignment.center,
       clipBehavior: Clip.none,
@@ -66,30 +67,27 @@ class _ThumbButtonState extends State<ThumbButton> with SingleTickerProviderStat
           button: true,
           label: widget.on ? 'Undo today' : 'Made it to office',
           child: GestureDetector(
-            onTapDown: (_) => setState(() => _pressed = true),
-            onTapCancel: () => setState(() => _pressed = false),
-            onTapUp: (_) => setState(() => _pressed = false),
+            behavior: HitTestBehavior.opaque,
             onTap: _handleTap,
             child: MouseRegion(
               cursor: SystemMouseCursors.click,
-              child: AnimatedScale(
-                scale: _pressed ? 0.95 : 1,
-                duration: const Duration(milliseconds: 90),
-                child: ScaleTransition(
-                  scale: _scale,
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 280),
-                    curve: Curves.easeOut,
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 18),
-                    decoration: BoxDecoration(
-                      color: widget.on ? c.soft : c.accent,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: const Text(
+              child: ScaleTransition(
+                scale: _scale,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 240),
+                  curve: Curves.easeOut,
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  decoration: BoxDecoration(
+                    color: widget.on ? c.soft : c.accent,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: const RepaintBoundary(
+                    child: Text(
                       kThumbEmoji,
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 64, height: 1.1),
+                      textScaler: TextScaler.noScaling,
+                      style: TextStyle(fontSize: 60, height: 1.1),
                     ),
                   ),
                 ),
@@ -97,23 +95,7 @@ class _ThumbButtonState extends State<ThumbButton> with SingleTickerProviderStat
             ),
           ),
         ),
-        IgnorePointer(
-          child: ConfettiWidget(
-            confettiController: _confetti,
-            blastDirectionality: BlastDirectionality.explosive,
-            emissionFrequency: 0.08,
-            numberOfParticles: 18,
-            maxBlastForce: 18,
-            minBlastForce: 6,
-            gravity: 0.45,
-            particleDrag: 0.08,
-            shouldLoop: false,
-            colors: confettiColors,
-            minimumSize: const Size(6, 4),
-            maximumSize: const Size(12, 7),
-            canvas: Size(size.width, size.height),
-          ),
-        ),
+        Positioned.fill(child: ConfettiBurst(controller: _confetti)),
       ],
     );
   }
