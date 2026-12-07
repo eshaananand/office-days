@@ -28,5 +28,36 @@
 </head>
 <body>
   <script src="flutter_bootstrap.js" async></script>
+
+  <!--
+    Auto-update. A home-screen web app is resumed from memory, not reloaded,
+    so it can sit on an old build for days. Whenever the app comes back to
+    the foreground, ask the server which build is current (build.json, never
+    cached) and reload once if it differs from the build this page came with.
+    The build script replaces the placeholder below with the real build id.
+  -->
+  <script>
+    (function () {
+      var BUILD = '__BUILD_ID__';
+      function check() {
+        fetch('build.json?t=' + Date.now(), { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (j) {
+            if (!j || !j.build || j.build === BUILD) return;
+            var tried = null;
+            try { tried = sessionStorage.getItem('reloadedFor'); } catch (e) {}
+            if (tried === j.build) return; // already tried once, never loop
+            try { sessionStorage.setItem('reloadedFor', j.build); } catch (e) {}
+            // A new URL makes the browser fetch a fresh page, not its cached copy.
+            location.replace(location.pathname + '?b=' + encodeURIComponent(j.build));
+          })
+          .catch(function () {});
+      }
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) check();
+      });
+      window.addEventListener('pageshow', check);
+    })();
+  </script>
 </body>
 </html>

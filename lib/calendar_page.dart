@@ -146,6 +146,8 @@ class _CalendarPageState extends State<CalendarPage> with AutomaticKeepAliveClie
               _FooterLink('Restore', onTap: _restore),
             ],
           ),
+          const SizedBox(height: 12),
+          const VersionLabel(),
         ],
       ),
     );

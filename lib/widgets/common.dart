@@ -119,3 +119,23 @@ void showToast(BuildContext context, String message) {
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
     ));
 }
+
+/// Set at build time by tool/build_web.sh (--dart-define). A plain
+/// `flutter run` shows "vdev · local".
+const kAppVersion = String.fromEnvironment('APP_VERSION', defaultValue: 'dev');
+const kBuildId = String.fromEnvironment('BUILD_ID', defaultValue: 'local');
+
+/// Small "v1.1.0 · 20261207.2140" line at the bottom of each tab, so it is
+/// obvious which build a phone is running.
+class VersionLabel extends StatelessWidget {
+  const VersionLabel({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      'v$kAppVersion · $kBuildId',
+      textAlign: TextAlign.center,
+      style: TextStyle(fontSize: 11, color: context.colors.muted.withValues(alpha: 0.7)),
+    );
+  }
+}

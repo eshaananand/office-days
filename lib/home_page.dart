@@ -120,6 +120,8 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin 
                     )
                   : const SizedBox(width: double.infinity),
             ),
+            const SizedBox(height: 20),
+            const VersionLabel(),
           ],
         );
       },
