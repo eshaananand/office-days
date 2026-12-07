@@ -1,8 +1,8 @@
-# Office Days (Flutter)
+# Office Days
 
-One-tap tracker for the days you went to office, rebuilt in Flutter from the
-[static HTML version](https://eshaananand.github.io/office-days/). Web first;
-the same code can later ship as an Android or iOS app.
+One-tap tracker for the days you went to office. Flutter web app, live at
+https://eshaananand.github.io/office-days/. Web first; the same code can
+later ship as an Android or iOS app.
 
 - **Home**: tap 👍 when you reach office, tap again to undo. Tiles show this
   week, month and quarter; "Show year" expands quarter and month totals with
@@ -11,8 +11,7 @@ the same code can later ship as an Android or iOS app.
   remove it. Backup copies your days to the clipboard as JSON; Restore pastes
   them back in.
 - Data lives in the browser (shared_preferences on top of localStorage) as a
-  list of `YYYY-MM-DD` strings, the same shape as the HTML app, so a backup
-  from one restores into the other.
+  list of `YYYY-MM-DD` strings. Backup and Restore move it between devices.
 - Dark theme only. No server, no account, no location.
 
 ## Run
@@ -21,12 +20,13 @@ the same code can later ship as an Android or iOS app.
 flutter run -d chrome
 ```
 
-## Build for GitHub Pages
+## Deploy to GitHub Pages
 
 ```bash
-tool/build_web.sh
+tool/deploy.sh "What changed"
 ```
 
-Produces `build/web` with no service worker, versioned bootstrap JS and a
-`404.html` copy of the shell, with base href `/office-days-flutter/`.
-Set `BASE_HREF=/` to serve from a domain root.
+Builds `build/web` (no service worker, versioned bootstrap JS, `404.html`
+copy of the shell, base href `/office-days/`), pushes the source to `main`
+and the built site to `gh-pages`. Set `BASE_HREF=/` on `tool/build_web.sh`
+to build for a domain root instead.

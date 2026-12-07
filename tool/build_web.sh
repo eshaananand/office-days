@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Release web build for GitHub Pages (project site at /office-days-flutter/).
+# Release web build for GitHub Pages (project site at /office-days/).
 #
 # - No caching service worker, plus a kill-switch at the service-worker path
 #   so a browser that ever cached an old build drops it.
@@ -7,11 +7,11 @@
 #   bootstrap and main JS are referenced with a per-build version query.
 # - 404.html is a copy of the app shell so deep links and refreshes boot.
 #
-# Usage: tool/build_web.sh             (base href /office-days-flutter/)
+# Usage: tool/build_web.sh             (base href /office-days/)
 #        BASE_HREF=/ tool/build_web.sh (serve from a domain root)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-BASE_HREF="${BASE_HREF:-/office-days-flutter/}"
+BASE_HREF="${BASE_HREF:-/office-days/}"
 flutter build web --release --pwa-strategy=none --base-href "$BASE_HREF"
 cp web/sw_killswitch.js build/web/flutter_service_worker.js
 

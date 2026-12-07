@@ -39,4 +39,4 @@ echo "==> Publishing site to gh-pages"
 )
 
 VERSION="$(grep -o 'flutter_bootstrap.js?v=[0-9a-f]*' build/web/index.html | cut -d= -f2)"
-echo "==> Done. Live within ~2 minutes at https://eshaananand.github.io/office-days-flutter/ (build $VERSION)"
+echo "==> Done. Live within ~2 minutes at https://eshaananand.github.io/office-days/ (build $VERSION)"
