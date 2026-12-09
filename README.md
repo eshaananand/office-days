@@ -10,9 +10,17 @@ later ship as an Android or iOS app.
 - **Calendar**: Monday-first month grid. Tap a past day or today to add or
   remove it. Backup copies your days to the clipboard as JSON; Restore pastes
   them back in.
+- **Reminder**: the bell opens a sheet where you pick a time, the weekdays,
+  and for each month either off, the whole month, or a range of dates. You
+  get a quiet notification to log the day, unless you already did. See
+  [Reminders](#reminders).
 - Data lives in the browser (shared_preferences on top of localStorage) as a
   list of `YYYY-MM-DD` strings. Backup and Restore move it between devices.
-- Dark theme only. No server, no account, no location.
+- Dark theme only. No account, no location. Your office days never leave
+  the device; the only server is the small reminder service, and it is used
+  only while the reminder is switched on.
+- The version and build are shown at the bottom of both tabs, and the
+  Home Screen app updates itself when a newer build is published.
 
 ## Run
 
