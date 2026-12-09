@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <base href="/office-days/">
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="description" content="One tap to log an office day.">
+  <meta name="theme-color" content="#0b0f14">
+
+  <!-- iOS home-screen app -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Office Days">
+  <link rel="apple-touch-icon" href="icon-180.png">
+
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+
+  <title>Office Days</title>
+  <style>
+    /* Match the (always dark) app background while Flutter boots, and stop
+       mobile browsers from zooming in on a quick double tap. */
+    html, body { margin: 0; background: #0b0f14; touch-action: manipulation; }
+  </style>
+</head>
+<body>
+  <!-- Reminder notifications: the bridge the app calls (see lib/push). -->
+  <script src="push.js?v=20261209.1206"></script>
+  <script src="flutter_bootstrap.js?v=31055a4fb2" async></script>
+
+  <!--
+    Auto-update. A home-screen web app is resumed from memory, not reloaded,
+    so it can sit on an old build for days. Whenever the app comes back to
+    the foreground, ask the server which build is current (build.json, never
+    cached) and reload once if it differs from the build this page came with.
+    The build script replaces the placeholder below with the real build id.
+  -->
+  <script>
+    (function () {
+      var BUILD = '20261209.1206';
+      function check() {
+        fetch('build.json?t=' + Date.now(), { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (j) {
+            if (!j || !j.build || j.build === BUILD) return;
+            var tried = null;
+            try { tried = sessionStorage.getItem('reloadedFor'); } catch (e) {}
+            if (tried === j.build) return; // already tried once, never loop
+            try { sessionStorage.setItem('reloadedFor', j.build); } catch (e) {}
+            // A new URL makes the browser fetch a fresh page, not its cached copy.
+            location.replace(location.pathname + '?b=' + encodeURIComponent(j.build));
+          })
+          .catch(function () {});
+      }
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) check();
+      });
+      window.addEventListener('pageshow', check);
+    })();
+  </script>
+</body>
+</html>
