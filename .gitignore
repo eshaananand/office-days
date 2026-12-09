@@ -43,3 +43,8 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Reminder worker: local secrets and wrangler state
+server/.dev.vars
+server/.wrangler/
+server/node_modules/

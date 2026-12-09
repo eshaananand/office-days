@@ -4,13 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'dates.dart';
+import 'reminder.dart';
 import 'store.dart';
 import 'theme.dart';
 import 'widgets/common.dart';
+import 'widgets/page_header.dart';
 
 class CalendarPage extends StatefulWidget {
-  const CalendarPage({super.key, required this.store});
+  const CalendarPage({super.key, required this.store, required this.reminder});
   final OfficeDaysStore store;
+  final ReminderStore reminder;
 
   @override
   State<CalendarPage> createState() => _CalendarPageState();
@@ -84,10 +87,7 @@ class _CalendarPageState extends State<CalendarPage> with AutomaticKeepAliveClie
       builder: (context, _) => ListView(
         padding: const EdgeInsets.fromLTRB(16, 20, 16, 48),
         children: [
-          Text('Office Days',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: c.text)),
-          const SizedBox(height: 2),
-          Text(longDate(now), style: TextStyle(color: c.muted, fontSize: 14)),
+          PageHeader(reminder: widget.reminder),
           const SizedBox(height: 14),
           OfficeCard(
             child: Column(

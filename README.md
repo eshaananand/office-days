@@ -30,3 +30,24 @@ Builds `build/web` (no service worker, versioned bootstrap JS, `404.html`
 copy of the shell, base href `/office-days/`), pushes the source to `main`
 and the built site to `gh-pages`. Set `BASE_HREF=/` on `tool/build_web.sh`
 to build for a domain root instead.
+
+## Reminders
+
+The bell opens a reminder sheet: a time, the weekdays, and for each month
+either off, the whole month, or a range of dates. A web app on a phone
+cannot schedule its own notifications, so a small Cloudflare Worker in
+`server/` does it: the app sends it the schedule, a cron trigger wakes it
+every minute, and it sends a Web Push to whoever is due. `web/push_sw.js`
+shows the notification.
+
+- The worker is `office-days-reminder`, with its own KV namespace and its
+  own signing keys. It shares nothing with any other worker in the account.
+- It stores, per device: the push address, the schedule, the time zone, the
+  last day logged and the last day reminded. Switching the reminder off
+  deletes that.
+- On iPhone, notifications only work from the Home Screen app (iOS 16.4+).
+- Tests: `node --test server/test`
+- Deploy the worker: `cd server && npx wrangler@4 deploy`
+- The private signing key is the worker secret `VAPID_PRIVATE_JWK`, with a
+  local copy in `server/.dev.vars` (not in git). The public key is in
+  `server/wrangler.toml` and `lib/push/push_config.dart`; they must match.

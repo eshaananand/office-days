@@ -1,0 +1,21 @@
+# Office Days reminder service. Separate from every other worker in the
+# account: its own name, its own KV namespace, its own keys.
+name = "office-days-reminder"
+main = "src/index.js"
+compatibility_date = "2025-10-01"
+
+# Wake up every minute and send a push to whoever is due.
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+# Only these websites may talk to the service from a browser.
+ALLOWED_ORIGINS = "https://eshaananand.github.io,http://localhost:8087,http://127.0.0.1:8087"
+# Public half of the push signing key (the app subscribes with the same one).
+# The private half is the secret VAPID_PRIVATE_JWK, set with wrangler.
+VAPID_PUBLIC_KEY = "BFyJQuetQI1Rsc3NjHOboJOA9EcWmh76x4yawoLXo-9rorbh0RIfnQ0W9E4hzEGy3TW1xZZfIgzIoonSJqtwmiA"
+VAPID_SUBJECT = "https://eshaananand.github.io/office-days/"
+
+[[kv_namespaces]]
+binding = "SUBS"
+id = "b491d4b709d34f5dba5b84f5b4f0c9ae"

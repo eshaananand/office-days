@@ -3,19 +3,23 @@ import 'package:flutter/material.dart';
 
 import 'calendar_page.dart';
 import 'home_page.dart';
+import 'reminder.dart';
 import 'store.dart';
 import 'theme.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
   final store = OfficeDaysStore();
+  final reminder = ReminderStore()..attach(store);
   store.load();
-  runApp(OfficeDaysApp(store: store));
+  reminder.load();
+  runApp(OfficeDaysApp(store: store, reminder: reminder));
 }
 
 class OfficeDaysApp extends StatelessWidget {
-  const OfficeDaysApp({super.key, required this.store});
+  const OfficeDaysApp({super.key, required this.store, required this.reminder});
   final OfficeDaysStore store;
+  final ReminderStore reminder;
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +40,7 @@ class OfficeDaysApp extends StatelessWidget {
           PointerDeviceKind.stylus,
         },
       ),
-      home: Shell(store: store),
+      home: Shell(store: store, reminder: reminder),
     );
   }
 }
@@ -45,8 +49,9 @@ class OfficeDaysApp extends StatelessWidget {
 /// so a left/right swipe moves between them; tapping a tab animates the
 /// same way. Pages keep their state (year box, calendar month) off-screen.
 class Shell extends StatefulWidget {
-  const Shell({super.key, required this.store});
+  const Shell({super.key, required this.store, required this.reminder});
   final OfficeDaysStore store;
+  final ReminderStore reminder;
 
   @override
   State<Shell> createState() => _ShellState();
@@ -92,8 +97,8 @@ class _ShellState extends State<Shell> {
                     if (i != _index) setState(() => _index = i);
                   },
                   children: [
-                    HomePage(store: widget.store),
-                    CalendarPage(store: widget.store),
+                    HomePage(store: widget.store, reminder: widget.reminder),
+                    CalendarPage(store: widget.store, reminder: widget.reminder),
                   ],
                 );
               },

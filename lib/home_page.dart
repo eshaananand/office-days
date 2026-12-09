@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 
 import 'dates.dart';
+import 'reminder.dart';
 import 'store.dart';
 import 'theme.dart';
 import 'widgets/common.dart';
+import 'widgets/page_header.dart';
 import 'widgets/rolling_number.dart';
 import 'widgets/thumb_button.dart';
 
 class HomePage extends StatefulWidget {
-  const HomePage({super.key, required this.store});
+  const HomePage({super.key, required this.store, required this.reminder});
   final OfficeDaysStore store;
+  final ReminderStore reminder;
 
   @override
   State<HomePage> createState() => _HomePageState();
@@ -41,10 +44,7 @@ class _HomePageState extends State<HomePage> with AutomaticKeepAliveClientMixin 
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 20, 16, 48),
           children: [
-            Text('Office Days',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: c.text)),
-            const SizedBox(height: 2),
-            Text(longDate(now), style: TextStyle(color: c.muted, fontSize: 14)),
+            PageHeader(reminder: widget.reminder),
             const SizedBox(height: 14),
             OfficeCard(
               child: Column(
